@@ -5,14 +5,16 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 
-const source = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const source = await readFile(new URL("../src/editor.js", import.meta.url), "utf8");
 
-test("ships one syntactically valid editor module", async () => {
-  const scripts = [...source.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)];
+test("ships one syntactically valid standalone editor bundle", async () => {
+  assert.doesNotMatch(html, /<script\b[^>]*\b(?:src=|type="importmap")/i);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1);
   const directory = await mkdtemp(join(tmpdir(), "webmaya-source-"));
   try {
-    const modulePath = join(directory, "editor.mjs");
+    const modulePath = join(directory, "editor.js");
     await writeFile(modulePath, scripts[0][1], "utf8");
     const result = spawnSync(process.execPath, ["--check", modulePath], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
@@ -22,11 +24,12 @@ test("ships one syntactically valid editor module", async () => {
 });
 
 test("keeps DOM ids unique and required Component Studio surfaces present", () => {
-  const ids = [...source.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  const ids = [...html.split("<script>")[0].matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length);
   for (const id of [
     "viewport", "component-selection", "component-hud", "marquee-box",
-    "select-through", "left-panel", "right-panel", "show-tools-btn", "show-inspector-btn"
+    "select-through", "left-panel", "right-panel", "show-tools-btn", "show-inspector-btn",
+    "modes", "tools-object", "tools-face", "tools-vertex", "tools-sculpt", "timeline", "cmdk"
   ]) assert.ok(ids.includes(id), `missing #${id}`);
 });
 

@@ -1,0 +1,16 @@
+Testing index.html SHA256 4b5da1e582cd256840b75a7575f2972d2259ae2c6c443bab359ec15cbd6ff7a5
+Offline Chromium 141.0.7390.0
+PASS desktop {"modelParts": 15, "sampledColors": 1250, "viewport": [878, 628]}
+PASS click_through {"triangles": 256, "volume": 9.152000156402588}
+PASS history {"invalidProjectsRejected": 3, "snapshotBytes": 51943}
+PASS surfaces {"volume": 9.280000038146985, "triangles": 256, "sharedCorners": 4}
+PASS sculpt {"weldedVertices": 610, "moved": 11}
+PASS modifiers {"booleanTriangles": 726}
+PASS viewport {"visibleFaces": 32, "allFaces": 192}
+PASS animation {"cameraKeys": ["0", "24", "48"], "objectKeys": ["0", "24"]}
+PASS exports {"webmaya": 15465, "png": 19836, "obj": 34536, "stl": 9684, "glb": 20840, "gltf": 29377}
+PASS video {"webmBytes": 3640}
+PASS render_video {"webmBytes": 18957, "verifiedFrames": 6}
+PASS reload_autosave {"restored": "Autosave fixture"}
+PASS narrow {"viewport": [390, 583]}
+13/13 suites passed, 0 skipped, 0 browser errors, 0 network requests

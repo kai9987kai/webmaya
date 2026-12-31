@@ -1,0 +1,142 @@
+    <div class="section">
+      <div class="section-head">Tools <span id="mode-label">Object</span></div>
+      <div id="tools-object" class="grid-2">
+        <button class="btn" onclick="Editor.duplicate()">Duplicate</button>
+        <button class="btn danger" onclick="Editor.deleteSelection()">Delete</button>
+        <button class="btn" onclick="Editor.focusSelection()">Frame</button>
+        <button class="btn" onclick="Tools.centerPivot()">Center Pivot</button>
+        <button class="btn" onclick="Tools.applyTransform()">Apply Xform</button>
+        <button class="btn" onclick="Tools.dropToGround()">To Ground</button>
+      </div>
+      <div id="tools-face" class="grid-2 hidden">
+        <button class="btn" title="Grow across adjacent faces within the angle of the active face" onclick="Surface.patch(+document.getElementById('patch-angle').value)">Select planar</button>
+        <label class="row">Angle ° <input type="number" class="prop-input mini" min="0" max="180" id="patch-angle" value="1"></label>
+        <button class="btn" title="Inset each convex planar patch around its area centroid" onclick="Surface.inset(+document.getElementById('inset-amt').value)">Inset region</button>
+        <label class="row">Inset % <input type="number" class="prop-input mini" min="0.1" max="95" step="1" id="inset-amt" value="20"></label>
+        <div class="prop-row" style="grid-column:1/-1; margin-bottom:2px;"><span class="prop-label">Offset</span><input class="prop-input" id="face-offset" type="number" value="0.45" min="-10000" max="10000" step="0.05" /></div>
+        <button class="btn primary" onclick="Tools.extrudeFace()">Extrude Region</button>
+        <button class="btn" onclick="Tools.insetFace()">Inset Each</button>
+        <button class="btn" onclick="Tools.subdivideFace()">Subdivide</button>
+        <button class="btn" onclick="Tools.pokeFace()">Poke</button>
+        <button class="btn" onclick="Tools.flipFace()">Flip Face</button>
+        <button class="btn danger" onclick="Tools.deleteFace()">Delete Faces</button>
+      </div>
+      <div id="tools-vertex" class="hidden">
+        <div class="grid-2">
+          <button class="btn" onclick="Tools.weldClose()">Weld Close</button>
+          <button class="btn" onclick="Tools.relaxMesh()">Relax Mesh</button>
+          <button class="btn" onclick="Tools.selectNextVertex(1)">Next</button>
+          <button class="btn" onclick="Tools.selectNextVertex(-1)">Prev</button>
+        </div>
+        <div class="prop-row" style="margin-top:8px;"><span class="prop-label">Proportional</span><input type="checkbox" id="vtx-prop" /></div>
+        <div class="prop-row"><span class="prop-label">Falloff R</span><input type="range" min="0.2" max="4" step="0.05" id="vtx-prop-radius" value="1.2" /></div>
+        <div class="hint">Drag the handle to move a vertex (whole welded group). Proportional (O) pulls nearby vertices with smooth falloff.</div>
+      </div>
+      <div id="tools-sculpt" class="hidden">
+        <div class="prop-row"><span class="prop-label">Brush</span>
+          <select id="brush-mode">
+            <option value="draw">Draw</option>
+            <option value="inflate" selected>Inflate</option>
+            <option value="clay">Clay</option>
+            <option value="pinch">Pinch</option>
+            <option value="crease">Crease</option>
+            <option value="grab">Grab</option>
+            <option value="smooth">Smooth</option>
+            <option value="flatten">Flatten</option>
+            <option value="mask">Mask (paint)</option>
+          </select>
+        </div>
+        <div class="prop-row"><span class="prop-label">Falloff</span>
+          <select id="brush-falloff">
+            <option value="smooth" selected>Smooth</option>
+            <option value="smoother">Smoother</option>
+            <option value="sphere">Sphere</option>
+            <option value="sharp">Sharp</option>
+            <option value="linear">Linear</option>
+          </select>
+        </div>
+        <div class="prop-row"><span class="prop-label">Size</span><input type="range" min="0.1" max="3" step="0.05" id="sculpt-size" value="0.65" /></div>
+        <div class="prop-row"><span class="prop-label">Power</span><input type="range" min="0.005" max="0.25" step="0.005" id="sculpt-power" value="0.045" /></div>
+        <div class="prop-row"><span class="prop-label">Hardness</span><input type="range" min="0" max="1" step="0.05" id="sculpt-hardness" value="0.35" title="Higher = tighter, sharper brush tip" /></div>
+        <div class="prop-row"><span class="prop-label">Symmetry X</span><input type="checkbox" id="sculpt-sym" /></div>
+        <div class="prop-row"><span class="prop-label">Invert</span><input type="checkbox" id="brush-invert" /></div>
+        <div class="prop-row"><span class="prop-label">Mask</span>
+          <button class="btn" onclick="Sculpt.invertMask()">Invert</button>
+          <button class="btn" onclick="Sculpt.clearMask()">Clear</button>
+        </div>
+        <div class="hint">Drag on the selected mesh. Shift = smooth, Alt = invert, [ ] = brush size. Sculpting is BVH-accelerated. Pick the <b>Mask</b> brush to paint protected zones (red) that resist every brush; Alt erases.</div>
+      </div>
+      <div id="component-selection" class="selection-options hidden">
+        <div class="selection-summary"><span><strong id="component-count">0 selected</strong></span><span class="selection-kind" id="component-kind">Face</span></div>
+        <div class="grid-3">
+          <button class="btn" onclick="Selection.selectAll()">All</button>
+          <button class="btn" onclick="Selection.grow()">Grow</button>
+          <button class="btn" onclick="Selection.shrink()">Shrink</button>
+          <button class="btn" onclick="Selection.invert()">Invert</button>
+          <button class="btn" onclick="Selection.connected()">Connected</button>
+          <button class="btn" onclick="Selection.clear()">Clear</button>
+        </div>
+        <div class="prop-row" style="margin-top:7px;"><span class="prop-label">Through</span><input type="checkbox" id="select-through" title="Select components hidden behind the visible surface" /></div>
+        <button class="btn" id="marquee-btn" style="width:100%;" onclick="Selection.armMarquee()">Box Select <span class="kbd">B</span></button>
+        <div class="hint" style="margin-top:6px;">Click to replace · Shift adds/toggles · Ctrl removes · B then drag selects a region. W/E/R transforms the shared component pivot.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">Boolean (CSG)</div>
+      <div class="grid-3">
+        <button class="btn" onclick="Tools.startBoolean('union')">Union</button>
+        <button class="btn" onclick="Tools.startBoolean('subtract')">Subtract</button>
+        <button class="btn" onclick="Tools.startBoolean('intersect')">Intersect</button>
+      </div>
+      <div class="hint" style="margin-top:6px;">Select object A, pick an operation, then click object B in the viewport. Esc cancels.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">Modifiers</div>
+      <div class="grid-2">
+        <button class="btn" onclick="Tools.modMirror()">Mirror X</button>
+        <button class="btn" onclick="Tools.modRadialMirror()">Radial 6</button>
+        <button class="btn" onclick="Tools.modSmoothNormals()">Smooth</button>
+        <button class="btn" onclick="Tools.modFlatNormals()">Flat</button>
+        <button class="btn" onclick="Tools.subdivideMesh()">Subdiv (Loop)</button>
+        <button class="btn" onclick="Tools.addWireOverlay()">Wire Overlay</button>
+        <button class="btn" onclick="Tools.shellOffset(0.05)">Fatten</button>
+        <button class="btn" onclick="Tools.shellOffset(-0.05)">Shrink</button>
+        <button class="btn" onclick="Tools.symmetrize(1)">Symmetrize +</button>
+        <button class="btn" onclick="Tools.symmetrize(-1)">Symmetrize −</button>
+      </div>
+      <div class="prop-row" style="margin-top:8px;"><span class="prop-label">Noise</span>
+        <input class="prop-input mini" id="noise-amt" type="number" value="0.15" min="-1000" max="1000" step="0.05" title="Amount" />
+        <input class="prop-input mini" id="noise-scale" type="number" value="1.5" min="0.001" max="1000" step="0.25" title="Scale" />
+        <button class="btn" onclick="Tools.noiseDisplace()">Apply</button>
+      </div>
+      <div class="prop-row"><span class="prop-label">Array</span>
+        <input class="prop-input mini" id="arr-count" type="number" value="3" min="2" max="50" title="Count" />
+        <input class="prop-input mini" id="arr-ox" type="number" value="2.5" step="0.5" title="Offset X" />
+        <input class="prop-input mini" id="arr-oy" type="number" value="0" step="0.5" title="Offset Y" />
+        <button class="btn" onclick="Tools.arrayModifier()">Apply</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">Deformers</div>
+      <div class="prop-row">
+        <span class="prop-label">Axis</span>
+        <select id="deform-axis" style="flex:0 0 50px">
+          <option value="x">X</option>
+          <option value="y" selected>Y</option>
+          <option value="z">Z</option>
+        </select>
+        <span class="prop-label" style="width:auto;margin-left:6px;">Amount</span>
+        <input class="prop-input mini" id="deform-amt" type="number" value="60" min="-3600" max="3600" step="5" title="Degrees for twist/bend · percent for taper" />
+      </div>
+      <div class="grid-3">
+        <button class="btn" onclick="Tools.deform('twist')">Twist</button>
+        <button class="btn" onclick="Tools.deform('bend')">Bend</button>
+        <button class="btn" onclick="Tools.deform('taper')">Taper</button>
+      </div>
+      <div class="hint" style="margin-top:6px;">Twist/Bend use degrees; Taper uses percent. Deform is applied around the object's local bounding box, moving shared corners together.</div>
+    </div>
+
+<section class="section"><div class="section-head">Mesh health</div><div class="grid-2"><button class="btn" onclick="Studio.analyse()">Inspect mesh</button><button class="btn" onclick="Surface.clean()">Clean mesh</button></div></section>

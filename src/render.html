@@ -1,0 +1,40 @@
+    <div class="section">
+      <div class="section-head">Render</div>
+      <div class="prop-row"><span class="prop-label">Shading</span>
+        <select id="shading-sel" onchange="Display.set(this.value)" title="Viewport shading mode ( \ to cycle )">
+          <option value="solid" selected>Solid</option>
+          <option value="wireframe">Wireframe</option>
+          <option value="matcap">Matcap</option>
+          <option value="normals">Normals</option>
+          <option value="xray">X-ray</option>
+        </select>
+      </div>
+      <div class="prop-row"><span class="prop-label">Environ.</span>
+        <select id="env-sel" onchange="Env.apply(); History.push('environment')">
+          <option value="studio" selected>Studio</option>
+          <option value="none">None</option>
+          <option value="hdri">HDRI file…</option>
+        </select>
+      </div>
+      <input type="file" id="hdri-upl" accept=".hdr" style="display:none" onchange="Env.loadHDRI(this)" />
+      <div class="prop-row"><span class="prop-label">Env as bg</span><input type="checkbox" id="env-bg" onchange="Env.apply(); History.push('env background')" /></div>
+      <div class="prop-row"><span class="prop-label">Exposure</span><input type="range" min="0.2" max="2.5" step="0.05" id="exposure" value="1" oninput="Env.updateExposure()" onchange="History.push('exposure')" /></div>
+      <div class="prop-row"><span class="prop-label">Bloom</span><input type="checkbox" id="bloom-toggle" onchange="Env.updateBloom(); History.push('bloom')" /></div>
+      <div class="prop-row"><span class="prop-label">Strength</span><input type="range" min="0" max="2.5" step="0.05" id="bloom-strength" value="0.7" oninput="Env.updateBloom()" onchange="History.push('bloom strength')" /></div>
+      <div class="prop-row"><span class="prop-label">Shadows</span><input type="checkbox" id="shadow-toggle" checked onchange="Env.updateShadows(); History.push('shadows')" /></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">Scene</div>
+      <div class="prop-row"><span class="prop-label">Grid</span><input type="checkbox" id="grid-toggle" checked onchange="Editor.toggleGrid()" /></div>
+      <div class="prop-row"><span class="prop-label">Axes</span><input type="checkbox" id="axes-toggle" onchange="Editor.toggleAxes()" /></div>
+      <div class="prop-row"><span class="prop-label">Snap</span><input type="checkbox" id="snap-toggle" onchange="Editor.updateSnapping(); History.push('snap')" /></div>
+      <div class="prop-row"><label class="prop-label" for="step-size">Snap step</label><select id="step-size" onchange="Editor.updateSnapping();History.push('step')"><option>0.01</option><option>0.05</option><option>0.1</option><option>0.25</option><option selected>0.5</option><option>1</option><option>2</option><option>5</option></select></div><div class="prop-row"><span class="prop-label">Backdrop</span><input type="color" id="bg-col" value="#32343d" oninput="Editor.updateBackground()" onchange="History.push('background')" /></div>
+      <div class="grid-2">
+        <button class="btn" onclick="Editor.view('front')">Front</button>
+        <button class="btn" onclick="Editor.view('side')">Side</button>
+        <button class="btn" onclick="Editor.view('top')">Top</button>
+        <button class="btn" onclick="Editor.view('persp')">Persp</button>
+      </div>
+    </div>
+

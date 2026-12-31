@@ -1,560 +1,102 @@
-# WebMaya Advanced Studio
+# WebMaya Studio 7
 
-**WebMaya Advanced Studio v6 ("Component Studio")** is a browser-based 3D modeling, sculpting, material, and animation workspace built with **Three.js**. It runs as a single HTML file and provides a compact Maya-inspired interface for creating primitives, editing meshes, sculpting geometry, keyframing animation, importing/exporting GLTF assets, and saving projects locally.
+Open [index.html](index.html) in a current desktop browser with WebGL enabled. The standalone HTML includes the editor, Three.js, modelling extensions, font, icons and editable example. It runs directly from disk. No account or server is required. On a small screen, use the layers and inspector controls at opposite ends of the mode bar. Scroll the timeline toolbar horizontally to reach more actions.
 
-> This project is intended as an experimental in-browser 3D editor and learning platform. It is not a replacement for professional DCC software, but it provides a strong foundation for extending modeling, animation, and procedural tools in the browser.
+The compiled editor is committed at the root. Download the [standalone HTML](https://raw.githubusercontent.com/kai9987kai/webmaya/main/index.html) and save it as `index.html`, or clone the repository. The previous [Component Studio v6 guide](https://github.com/kai9987kai/webmaya/blob/ca087c1ac9b6089b3fd0706599604ea010a1f9d0/README.md) remains available for older projects.
 
----
+## First project
 
-## What's new in v6 ("Component Studio")
-
-* **Welded multi-selection** — select multiple faces or logical welded vertices while duplicated triangle corners continue to move as one component.
-* **Fast component selection** — press <kbd>B</kbd> and drag a marquee; the default visible mode uses a depth-tested component ID pass to select what is actually drawn, while **Through** includes hidden components without per-face raycast stalls. Click or drag to replace, use <kbd>Shift</kbd> to extend/toggle, and <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> to remove.
-* **Topology traversal** — **All**, **Grow**, **Shrink**, **Invert**, and **Connected** make it practical to build and refine larger selections.
-* **Shared-pivot editing** — selected face regions and vertex groups translate, rotate, or scale together with <kbd>W</kbd>, <kbd>E</kbd>, and <kbd>R</kbd>. Vertex proportional editing can extend the transform beyond the selected groups.
-* **Region-safe modeling** — Extrude removes the selected source faces, lifts disconnected face islands independently, creates caps, and builds UV-mapped walls only around each region boundary. Inset, subdivide, poke, flip, and delete also accept multi-face selections.
-* **Attribute-preserving rebuilds** — generated corners interpolate compatible per-corner attributes, so UVs, vertex colors, sculpt `aMask` data, and other custom attributes survive topology edits.
-* **Reliability and polish** — project restore is validated and staged before replacing the scene; sculpt strokes no longer fight orbit controls; material changes participate in history and emissive controls stay synchronized; nested GLTF transforms import correctly; and responsive tool/inspector drawers, ARIA state, keyboard focus restoration, and live status announcements improve smaller-screen and assistive use.
-
-Earlier release — **v5 ("Studio")** — introduced viewport shading modes, sculpt masking and hardness, playblast and turntable capture, camera animation, watertight Symmetrize, world/local gizmo space, and a broad resource-lifecycle reliability pass. Earlier versions added the command palette, procedural deformers, proportional editing, BVH-accelerated sculpting, CSG booleans, Loop subdivision, noise/array/shell tools, HDRI and bloom, OBJ/STL export, GLTF animation-clip export, IndexedDB autosave, and the `window.WebMaya` scripting runtime.
-
----
-
-## Features
-
-### Scene and viewport
-
-* Perspective viewport powered by Three.js
-* Orbit camera controls
-* Transform gizmos for translate, rotate, and scale
-* Grid and axes toggles
-* Front, side, top, and perspective camera shortcuts
-* Object framing
-* Screenshot export
-* Background color control
-* Viewport shading modes: solid, wireframe, matcap, normals, x-ray
-* World / local transform gizmo space
-* Turntable auto-orbit
-* Playblast viewport recording to WebM video
-* Responsive tool and inspector drawers on narrow screens
-* Accessible command palette semantics, focus restoration, and live status updates
-
-### Object creation
-
-Create editable scene objects directly in the browser:
-
-* Cube
-* Sphere
-* Plane
-* Torus
-* Cylinder
-* Cone
-* Ico sphere
-* Point light
-
-Meshes are converted into editable non-indexed triangle geometry so face and sculpt tools can operate more predictably.
-
-### Object editing
-
-* Select objects from the viewport or outliner
-* Duplicate objects
-* Delete objects
-* Rename objects
-* Toggle object visibility
-* Center pivot
-* Apply transform
-* Drop object to ground
-* Object-level undo/redo history
-
-### Face editing
-
-Face mode supports topology-aware selection and triangle-level mesh operations:
-
-* Single- or multi-face selection
-* Visible or through marquee selection
-* Select all, grow, shrink, invert, or select connected faces
-* Shared-pivot translate, rotate, and scale
-* Manifold region extrusion with boundary-only side walls
-* Multi-face inset, subdivision, poke, flip, and delete
-* UV, color, sculpt-mask, and custom-attribute preservation across rebuilds
-
-### Vertex editing
-
-Vertex mode includes:
-
-* Single- or multi-selection of welded vertex groups
-* Visible or through marquee selection
-* Select all, grow, shrink, invert, or select connected vertices
-* Shared-pivot translate, rotate, and scale
-* Next/previous welded-vertex navigation
-* Proportional editing around a multi-vertex selection
-* Weld-close operation
-* Basic mesh relaxation
-
-### Sculpting
-
-Sculpt mode lets you paint directly on selected meshes with multiple brush types:
-
-* Inflate
-* Pull
-* Smooth
-* Flatten
-* Invert brush direction
-* Adjustable brush size
-* Adjustable brush strength
-* Adjustable brush hardness (falloff sharpness)
-* Hold **Shift** to temporarily smooth
-* Hold **Alt** to invert the brush
-* **Masking** — paint protected zones with the Mask brush (Alt erases); every brush, including Grab and symmetry, respects the mask. Invert and Clear supported, and the mask is saved with the project.
-
-### Materials
-
-The material panel supports:
-
-* Base color
-* Metalness
-* Roughness
-* Emissive intensity
-* Wireframe toggle
-* Opacity
-* Image texture loading
-* Undo/redo history for material controls, presets, and textures
-* Material presets:
-
-  * Clay
-  * Metal
-  * Glass
-
-### Modifiers and helpers
-
-Included modifier-style tools:
-
-* Mirror X
-* Radial mirror
-* Symmetrize (bake a watertight mirrored half across the deformer axis)
-* Smooth normals
-* Flat normals
-* Wire overlay (toggle; persists with the project)
-* Triangulation status helper
-
-### Animation
-
-WebMaya Advanced Studio includes a lightweight keyframe timeline:
-
-* Record object transform keys
-* Play/pause animation
-* Scrub timeline
-* Adjustable frame range
-* Adjustable FPS
-* Interpolated position, rotation, and scale
-* Clear keys for selected object
-* Camera keyframes (position, look-at target, FOV) on a dedicated track
-* Playblast recording to WebM and turntable auto-orbit
-
-### Import, export, and project files
-
-Supported workflows:
-
-* Import `.gltf` and `.glb`
-* Export `.gltf`
-* Export `.glb`
-* Save project as `.webmaya`
-* Open `.webmaya` project files
-* Drag-and-drop import into the viewport
-* Atomic, validated project restore
-* Local autosave using IndexedDB, with legacy `localStorage` migration support
-
----
-
-## Quick Start
-
-### Option 1: Open directly
-
-Open the included HTML file:
-
-```text
-index.html
-```
-
-Then open it in a modern browser.
-
-### Option 2: Run with a local server
-
-Because the project uses ES module imports and browser file APIs, a local server is recommended.
-
-Using Python:
-
-```bash
-python -m http.server 8080
-```
-
-Then open:
-
-```text
-http://localhost:8080/
-```
-
-Using Node.js:
-
-```bash
-npx serve .
-```
-
----
-
-## Requirements
-
-* A modern browser with WebGL support
-* Internet access for loading Three.js from the import map CDN
-* No build step required
-* No npm installation required unless you choose to host dependencies locally
-
-The project currently imports Three.js modules from:
-
-```html
-https://unpkg.com/three@0.160.0/
-```
-
-To make the app fully offline-capable, download Three.js and update the import map to point to local files.
-
-For deployment packaging and the built-in static smoke tests, Node.js users can run:
-
-```bash
-npm test
-```
-
-This copies the portable editor and social card into the ignored `dist/` folder, emits a Cloudflare Worker entry point, and verifies the root route, asset delivery, and method handling. It does not change the direct-open workflow.
-
----
+1. With no saved scene, the studio opens a 15-part instant camera. Press Space to preview the camera move. Press Space again to pause. Use **File → New scene** for a blank canvas. **File → Instant camera example** loads the model again.
+2. Add a cube, choose **Face**, click one triangle and choose **Select planar**. A side of the default cube contains 32 triangles. **Inset region** at 20% creates one perimeter around them. **Extrude Region** at 0.45 lifts the inset patch. The original **Inset Each** still works triangle by triangle.
+3. Open **Tools → Mesh health → Inspect mesh**. The example above should have 256 triangles, no open edges and a volume of approximately 9.152 cubic scene units. Select issues for inspection or use **Clean mesh** to reconcile winding and remove coincident or collapsed faces. Undo restores the previous mesh.
+4. In **Object**, use the transform gizmo, or type coordinates and press Enter. Press K at frame 0, scrub to another frame, move the object and press K. Select a key to set its outgoing easing. The video camera button adds a view key.
+5. Save a local project with **Ctrl S**. IndexedDB autosave stays in the current browser and origin, where available. Files on disk, privacy settings and storage limits can affect persistence. Keep project files for important work.
 
 ## Controls
 
-### General controls
+| Action | Input |
+|---|---|
+| Command palette | Ctrl or Cmd K |
+| Object, face, vertex, sculpt | F8 through F11 or mode bar |
+| Select, move, rotate, scale | Q, W, E, R |
+| Orbit, pan, zoom | Drag, right drag, scroll |
+| Frame selection or all | F or A |
+| Front, side, top, projection | 1, 3, 7, 5 |
+| Viewport shading | Backslash |
+| Maximise viewport | Tab when canvas is focused |
+| Measure between two visible surfaces | M, click twice, Esc to exit. Shift snaps to the closest vertex on the hit triangle |
+| Box select components | B then drag. Shift adds and Ctrl removes |
+| Toggle individual components | Shift click |
+| Temporary snap inversion | Hold Ctrl |
+| Proportional vertex editing | O |
+| Brush radius, smooth, invert | Square brackets, Shift, Alt |
+| Play, record object key | Space, K |
+| Retime or remove a key | Drag or right-click. Shift with Left or Right nudges a focused key |
+| Undo, redo, duplicate | Ctrl Z, Ctrl Y or Ctrl Shift Z, Ctrl D |
 
-| Action                       | Shortcut                     |
-| ---------------------------- | ---------------------------- |
-| Command palette              | Ctrl + K                     |
-| Cycle viewport shading       | \                            |
-| Undo                         | Ctrl + Z                     |
-| Redo                         | Ctrl + Y or Ctrl + Shift + Z |
-| Duplicate                    | Ctrl + D                     |
-| Delete selection             | Delete or Backspace          |
-| Frame selected object        | F                            |
-| Play/pause timeline          | Space                        |
-| Record keyframe              | K                            |
-| Brush size down / up         | [ / ]                        |
-| Proportional edit (vertex)   | O                            |
-| Arm component box select     | B                            |
+## What changed
 
-### Transform controls
+- The four editing modes, sculpt brushes and masks, CSG operations, modifiers, deformers, materials, HDR environments, shadows, bloom, shading modes, project history, timeline, turntable and original exports are available. Tools are grouped into a searchable scene list, a viewport toolbar and inspector tabs.
+- Patch selection compares normals to the seed. Inset scales each convex planar patch around its area centroid. Adaptive triangle subdivision splits adjacent edges to avoid T-junctions. Symmetry clips crossing triangles at the local origin and interpolates corner data at the cut.
+- Brush hit testing uses the source triangle ID returned by indirect BVH traversal. Geometry history packs typed arrays and caches attribute versions. Use `attribute.needsUpdate = true` after changing an array through the developer console. Undo history is capped at 30 entries with a soft limit of 128 million JSON characters and at least two entries when available.
+- View controls include projection switching, saved views, surface distance, custom snap increments, isolation, a fading grid and a clean PNG export. The GPU can idle when the scene is still.
+- Camera and object keys can be retimed, copied and pasted. Occupied targets are protected. Frame, lens, bookmarks, view and track settings are included in saved projects.
 
-| Tool      | Shortcut |
-| --------- | -------- |
-| Translate object/components | W |
-| Rotate object/components    | E |
-| Scale object/components     | R |
+## Interchange and limits
 
-### Mode switching
+- Open v6 project files directly. V7 writes conventional Three.js geometry arrays in downloaded projects and uses a more compact format in autosave. Use a dedicated copy when moving between versions. A v6 installation cannot use the new internal autosave representation.
+- Import self-contained GLB or glTF, standalone OBJ geometry and STL. The importer flattens static meshes, bakes transforms and expands instances. It does not rebuild external dependency trees, skeletal rigs, imported animation clips or OBJ material libraries. Bake skinned meshes before import.
+- GLB and glTF include supported object transform tracks with linear glTF interpolation between keys. Camera motion and the editor's easing are best preserved in a project or rendered video. OBJ and STL carry geometry. Exporting the model is separate from project backup.
+- Use **Export → Render animation · WebM** for one encoded frame per timeline frame, including both endpoints. It requires WebCodecs with VP8, uses the viewport resolution rounded down to even dimensions and allows up to six minutes. Keep the viewport fixed. Camera keys take precedence over a turntable. **Live playblast · WebM** uses MediaRecorder and may drop frames on slower devices. Browser support varies. Both video paths are silent.
+- HDR files are session resources. Reload them after reopening. Per-corner UVs, colours and sculpt masks are supported by the new region and seam tools. Boolean remeshing can discard extra attributes. Verify material and UV results before export. Mesh health uses approximate positional welding, does not test self-intersections and cannot certify printability. Clean mesh does not fill holes.
+- Inputs are limited to 2,500 objects, 400,000 triangles per mesh and 1,000,000 triangles total. Available memory can impose a lower practical limit. Large images, undo history, topology operations and in-memory video encoding all consume additional memory.
 
-| Mode        | Shortcut |
-| ----------- | -------- |
-| Object Mode | F8       |
-| Face Mode   | F9       |
-| Vertex Mode | F10      |
-| Sculpt Mode | F11      |
+## Source and testing
 
-### Component selection
+The editor modules share scope. Edit the files in `src/`, then run the build and commit the resulting root `index.html` alongside the source. The build joins modules in dependency order, bundles JavaScript with esbuild and embeds the CSS, markup, fonts, icons and dependency notices. The site packaging step copies the editor and social image to `dist/client` and generates the Cloudflare Worker in `dist/server`. The directory `dist/` remains untracked.
 
-These controls apply in Face and Vertex modes:
+Use Node 22 or newer for builds. Run the following from the repository root to install the locked dependencies, build the editor and test the site, editor source, topology and storage.
 
-| Action | Control |
-| ------ | ------- |
-| Replace selection | Click a component |
-| Extend/toggle selection | Shift + click |
-| Remove from selection | Ctrl/Cmd + click |
-| Arm marquee selection | B, then drag |
-| Add marquee results | Shift + drag |
-| Remove marquee results | Ctrl/Cmd + drag |
-| Select occluded components | Enable **Through**; Wireframe and X-ray also select through |
-| Refine selection | **All**, **Grow**, **Shrink**, **Invert**, or **Connected** |
-| Transform around shared pivot | W / E / R |
-
-### Sculpting
-
-| Action                 | Control             |
-| ---------------------- | ------------------- |
-| Sculpt selected mesh   | Left mouse drag     |
-| Temporary smooth brush | Hold Shift          |
-| Invert brush direction | Hold Alt            |
-| Change brush size      | Sculpt panel slider |
-| Change brush power     | Sculpt panel slider |
-
----
-
-## Project Structure
-
-The app is currently contained in one HTML file.
-
-```text
-index.html
+```sh
+npm ci
+npm test
 ```
 
-Inside the file, the code is organized into several main systems:
+- `npm run build` rebuilds the editor and site without running the tests.
+- `npm run build:editor` rebuilds just the portable HTML.
+- `npm run build:site` packages the committed HTML and social card using only Node.
+- `npm run test:geometry` runs the geometry and storage tests.
 
-### `App`
+For offline browser checks, install Python 3.11 or newer and Playwright. Initial installation and browser provisioning require internet access. The tests run with networking disabled.
 
-Stores core Three.js runtime objects:
-
-* Scene
-* Camera
-* Renderer
-* Orbit controls
-* Transform controls
-* Raycaster
-* Object list
-* Helper objects
-* Clock
-
-### `State`
-
-Stores editor state:
-
-* Active mode
-* Current object selection
-* Selected face set
-* Selected welded-vertex-group set
-* Marquee selection state
-* Undo stack
-* Redo stack
-
-### `History`
-
-Handles project snapshots for:
-
-* Undo
-* Redo
-* Autosave
-* Scene restoration
-
-### `Editor`
-
-Main editor controller. Handles:
-
-* Initialization
-* Scene setup
-* Primitive creation
-* Selection
-* Import/export
-* UI synchronization
-* Pointer events
-* Keyboard shortcuts
-* View controls
-* Object management
-
-### `Helpers`
-
-Handles viewport helper visuals:
-
-* Batched multi-face highlights
-* Welded vertex display
-* Selection box
-* Shared component-pivot handle
-
-### `Topo` and `Selection`
-
-Build and traverse the welded topology graph, manage face and vertex-group selection sets, perform visible/through marquee tests, and keep the shared component pivot synchronized.
-
-### `MeshOps`
-
-Low-level mesh utilities for triangle extraction, manifold region extrusion, attribute interpolation, bounds/normal refresh, and geometry rebuilding.
-
-### `Tools`
-
-Modeling, sculpting, vertex, and modifier tools.
-
-### `Anim`
-
-Timeline and animation system:
-
-* Frame control
-* Keyframe recording
-* Playback
-* Interpolation
-* Timeline drawing
-
----
-
-## Saving and Autosave
-
-WebMaya Advanced Studio uses two save mechanisms.
-
-### Autosave
-
-The current scene is automatically saved to IndexedDB after major changes. When the page reloads, the last autosaved scene is restored automatically; legacy `localStorage` saves remain readable for migration.
-
-### Project files
-
-Use **Save Project** to download a `.webmaya` file. Opening a project validates and stages every object before replacing the current scene, so a malformed or oversized file fails atomically instead of leaving a half-restored workspace.
-
----
-
-## Import and Export Notes
-
-### Import
-
-The editor can import GLTF and GLB files. Imported meshes are cloned, their complete nested world transforms are baked exactly once into editable geometry, and GPU-instanced meshes are expanded into independent editable objects so save/undo remains lossless.
-
-### Export
-
-The editor can export scene objects as:
-
-* `.gltf`
-* `.glb`
-
-Object transform keys are exported as a standard `WebMayaTake` GLTF animation clip when a track contains at least two keys.
-
----
-
-## Known Limitations
-
-* Face tools operate on triangle geometry, not full polygon/ngon topology.
-* Welded components are inferred from position. Deliberately coincident but disconnected vertices or UV seams may therefore be selected together.
-* Edge selection, bevel, loop cut, bridge, and persistent polygon/ngon metadata are not yet implemented.
-* Sculpting is CPU-based and may slow down on dense meshes.
-* Undo/redo is snapshot-based, which is simple but can become memory-heavy with large scenes.
-* Multi-material imported meshes are simplified to one editable material.
-* Skinned meshes are refused until baked; rigging, constraints, IK, a UV editor, node materials, and a procedural modifier stack are not yet implemented.
-
----
-
-## Suggested Roadmap
-
-### Modeling
-
-* [x] Boolean operations (CSG)
-* [x] Procedural deformers (twist / bend / taper)
-* [x] Proportional / soft-selection editing
-* [x] Symmetrize (watertight mirror bake)
-* [x] Welded multi-face and multi-vertex selection
-* [x] Visible/through marquee selection
-* [x] Grow, shrink, invert, connected, and all selection
-* [x] Shared-pivot component transforms
-* [x] Manifold region extrusion
-* [x] Attribute-preserving geometry rebuilds
-* [ ] Edge selection mode
-* [ ] True polygon topology layer
-* [ ] Bevel tool
-* [ ] Loop cut tool
-* [ ] Bridge faces tool
-* [ ] Proper non-destructive modifier stack
-
-### Sculpting
-
-* [x] Brush falloff curves
-* [x] Symmetry sculpting (X)
-* [x] Clay / pinch / crease / grab brushes
-* [x] Masking
-* [ ] Dynamic remeshing
-* [ ] GPU-accelerated sculpt deformation
-
-### Animation
-
-* [x] Standard GLTF animation export
-* [x] Easing curves
-* [x] Draggable keyframes on the timeline
-* [x] Camera animation (position / target / FOV keyframes)
-* [ ] Dope sheet
-* [ ] Graph editor
-* [ ] Object constraints
-
-### Materials and rendering
-
-* [x] Environment maps
-* [x] HDRI support
-* [x] Post-processing effects (bloom)
-* [x] Shadow controls
-* [x] Viewport shading modes (solid / wireframe / matcap / normals / x-ray)
-* [x] Turntable auto-orbit
-* [x] Playblast viewport recording (WebM)
-* [x] History-aware emissive and material editing
-* [ ] Material library
-* [ ] Node-based material editor
-
-### Productivity
-
-* [x] Command palette (Ctrl+K)
-* [x] World / local transform gizmo space
-* [x] Responsive tool/inspector drawers
-* [x] Command palette and status accessibility pass
-* [ ] Customisable keybindings
-* [ ] Multi-viewport / quad view
-
-### Project architecture
-
-* [x] Store large scenes with IndexedDB instead of `localStorage`
-* [x] Atomic validated project restore
-* [ ] Split the single HTML file into modules
-* [ ] Add TypeScript
-* [ ] Add Vite or another dev server/build setup
-* [ ] Add unit tests for geometry tools
-
----
-
-## Development Notes
-
-This project is intentionally kept as a single-file application for portability. That makes it easy to share and run, but as the project grows, the next major improvement should be modularization.
-
-A suggested future file layout:
-
-```text
-src/
-  main.js
-  core/App.js
-  core/State.js
-  core/History.js
-  editor/Editor.js
-  editor/Selection.js
-  tools/Tools.js
-  tools/MeshOps.js
-  tools/Sculpt.js
-  animation/Anim.js
-  ui/Panels.js
-  io/ImportExport.js
-styles/
-  main.css
-index.html
+```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
+npm run test:browser
 ```
 
----
+Use `npm run test:all` for both the Node and browser suites. For a local browser, pass its executable path to `python3 tests/check.py --browser /path/to/chromium` or set `CHROMIUM_PATH`. With ffprobe on PATH the WebCodecs test also decodes and counts the encoded frames. `python3 tests/check.py --skip-video` excludes both browser video tests.
 
-## License
+The [verification logs](verification/) cover the released HTML and the [SHA256SUMS](SHA256SUMS) file records the release contents. From the repository root on Linux, use `sha256sum -c SHA256SUMS` to check the files. Browser results are from Chromium on Linux with software WebGL and a simulated narrow viewport. Physical phone, pen, Safari, Firefox and all combinations of imported scenes and modifiers have not been tested.
 
-Add your preferred license here.
+## Source map
 
-Common options:
+| File | Main responsibility |
+|---|---|
+| `src/interface.html`, `src/tools.html`, `src/render.html`, `src/palette.html` | Workspace and inspector controls |
+| `src/legacy.css`, `src/studio.css` | Base component rules, desktop and responsive layout |
+| `src/editor.js` | Editor, scene, history, sculpting, materials, commands and file interchange |
+| `src/topology.js` | Patch selection, region inset, stitched subdivision, inspection, cleanup and symmetry |
+| `src/stage.js` | Cameras, guides, measurements and still capture |
+| `src/animation.js`, `src/export.js` | Animation, live capture and WebCodecs rendering |
+| `src/storage.js` | Geometry packing, validation and portable file expansion |
+| `src/example.js`, `src/previews.json` | Editable camera and local primitive thumbnails |
+| `src/studio.js`, `src/startup.js` | UI binding and startup |
+| `build.mjs`, `scripts/build-site.mjs` | Standalone build and site packaging |
+| `tests/` | Site, source, geometry, storage and browser regressions |
 
-* MIT License for open-source permissive use
-* Apache 2.0 for permissive use with explicit patent terms
-* GPL if derivative works should remain open-source
-* Private/proprietary if this is not intended for public release
+The repository includes the [GNU General Public License v3](LICENSE). Third-party licence notices are embedded in the HTML and available through **Help → About WebMaya 7**.
 
----
+To regenerate the 11 primitive icons after changing their geometry, run `python3 tools/previews.py` after installing the test dependencies, then rebuild. The source already includes the rendered icons. On this build, the optional regeneration check matched all 11 PNGs.
 
-## Credits
-
-Built with:
-
-* Three.js
-* OrbitControls
-* TransformControls
-* GLTFLoader
-* GLTFExporter
-* BufferGeometryUtils
-
----
-
-## Project Status
-
-**Status:** v6 Component Studio / experimental alpha
-
-WebMaya Advanced Studio v6 is a functional compact modeling, sculpting, material, and animation sandbox. Component Studio adds a coherent welded-selection and topology-editing workflow while preserving the project's portable, single-file design. It remains experimental and is best suited to learning, prototyping, and small-to-medium browser-based scenes.
+The lockfile pins the original v6 Three.js and BVH versions. npm marks three-mesh-bvh 0.7.8 and webm-muxer 5.1.4 as deprecated. Any update to the geometry or video dependencies should be checked against the included tests.

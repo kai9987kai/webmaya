@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WebMaya Studio 7</title>
+<meta name="description" content="An offline 3D studio for modelling, sculpting, materials and animation.">
+<meta property="og:type" content="website"><meta property="og:title" content="WebMaya Studio 7"><meta property="og:image" id="og-image" content="og.png">
+<meta property="og:description" content="Edit meshes and animate scenes directly in your browser.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="WebMaya Studio 7"><meta name="twitter:description" content="Model, sculpt, render and animate offline."><meta name="twitter:image" id="twitter-image" content="og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23b39aff' d='M0 5h9l7 20 4-12h6l3 10 4-18h7l-8 30h-7l-3-10-4 10h-8Z'/%3E%3C/svg%3E">
+<style>/*STYLES*/</style>
+</head>
+<body class="loading">
+<div id="app">
+<header id="header">
+  <div class="brand" title="WebMaya Studio 7">
+    <svg width="34" height="30" viewBox="0 0 40 32" aria-hidden="true"><path fill="#9673ff" d="M0 3h9l8 25H9Z"/><path fill="#c1aaff" d="m9 28 8-25h8l-8 25Z"/><path fill="#8665ed" d="m17 3 7 25h8L25 3Z"/><path fill="#c6b0ff" d="M24 28 32 3h8l-8 25Z"/></svg>WebMaya
+  </div>
+  <nav id="menubar" aria-label="Application"></nav>
+  <button class="ib" id="main-menu" onclick="Studio.menu(this,'Main')" title="Main menu"><i data-i="menu"></i></button>
+  <span class="vsep hide-small"></span>
+  <div class="row" id="history-btns"><button class="ib" id="undo" onclick="Editor.undo()" title="Undo (Ctrl Z)"><i data-i="undo-2"></i></button><button class="ib" id="redo" onclick="Editor.redo()" title="Redo (Ctrl Shift Z)"><i data-i="redo-2"></i></button></div>
+  <label id="project-name"><i data-i="file-box"></i><input id="project" value="Untitled" maxlength="100" title="Project name" aria-label="Project name" onchange="Studio.rename()"><i data-i="pencil"></i></label>
+  <div class="row end">
+    <button class="ib" title="Find a command (Ctrl K)" onclick="Palette.open()"><i data-i="search"></i></button>
+    <button class="btn plain" onclick="Editor.saveProjectFile()" title="Save project (Ctrl S)"><i data-i="save"></i><span>Save</span></button>
+    <button class="btn primary" onclick="Studio.menu(this,'Export')" title="Export"><i data-i="upload"></i><span>Export</span><i data-i="chevron-down"></i></button>
+  </div>
+  <input hidden type="file" accept=".webmaya,.json" id="project-open" onchange="Editor.openProjectFile(this)">
+  <input hidden type="file" accept=".gltf,.glb,.obj,.stl" id="file-imp" onchange="Editor.importGLTF(this)">
+</header>
+<aside id="left-panel" class="panel">
+  <div class="panel-title"><i data-i="layers-3"></i> Scene <span id="scene-count">0</span><div class="spacer"></div><button class="ib" onclick="Studio.menu(this,'Scene')" title="Scene options"><i data-i="ellipsis"></i></button>
+  <button class="ib" id="add-btn" onclick="Studio.menu(this,'Create')" title="Add an object"><i data-i="plus"></i></button></div>
+  <label class="search"><i data-i="search"></i><input type="search" placeholder="Search objects" aria-label="Search objects" id="filter" oninput="Studio.outliner()"></label>
+  <div id="outliner" aria-label="Scene objects"></div>
+  <section id="create">
+    <div class="panel-title"><i data-i="shapes"></i>Create<div class="spacer"></div><button class="ib" title="Import model" onclick="document.getElementById('file-imp').click()"><i data-i="import"></i></button><button class="ib" title="Toggle primitives" onclick="Studio.fold(this,'primitives')" aria-expanded="true"><i data-i="chevron-down"></i></button></div>
+    <div id="primitives"></div>
+  </section>
+</aside>
+<main id="stage">
+  <div class="stagebar">
+    <button id="show-tools-btn" class="mobile-panel-toggle ib" onclick="Editor.togglePanel('left')" aria-controls="left-panel" aria-expanded="false" title="Scene and primitives"><i data-i="layers"></i></button>
+    <div class="row" id="modes"></div>
+    <div class="spacer"></div>
+    <button class="ib" id="snap-btn" title="Snap (hold Ctrl to invert)" onclick="Studio.check('snap-toggle')"><i data-i="magnet"></i></button>
+    <button class="ib" id="grid-btn" title="Toggle grid" onclick="Studio.check('grid-toggle')"><i data-i="grid-3x3"></i></button>
+    <span class="vsep"></span>
+    <button class="ib" id="shade-btn" title="Viewport shading" onclick="Studio.menu(this,'Shading')"><i data-i="blend"></i></button>
+    <button class="ib" title="Maximise viewport (Tab)" id="max-btn" onclick="Studio.maximise()"><i data-i="maximize"></i></button>
+    <button id="show-inspector-btn" class="mobile-panel-toggle ib" onclick="Editor.togglePanel('right')" aria-controls="right-panel" aria-expanded="false" title="Inspector"><i data-i="sliders-horizontal"></i></button>
+  </div>
+  <div id="viewport">
+    <div id="overlay-info"><button id="view-btn" onclick="Studio.menu(this,'View')"><span id="view-label">Perspective</span> <i data-i="chevron-down"></i></button><span id="stats-pill"></span></div>
+    <div id="rail"></div>
+    <div id="gimbal" title="Click an axis for a standard view"></div>
+    <div id="bottom-tools"><button class="ib" onclick="Turntable.set()" title="Rotate view continuously" id="spin-btn"><i data-i="rotate-3d"></i></button><button class="ib" onclick="Stage.png()" title="Save clean PNG"><i data-i="camera"></i></button></div>
+    <div id="view-hint"><i data-i="mouse"></i> Orbit <span>·</span> Right drag <b>Pan</b> <span>·</span> Scroll <b>Zoom</b></div>
+    <div id="brush-ring"></div><div id="marquee-box"></div>
+    <div id="component-hud"><span id="component-hud-mode">Face</span><strong id="component-hud-count">0 selected</strong></div>
+    <div id="drop-hint">Drop a GLB, GLTF, OBJ, STL or WebMaya project</div>
+    <div id="measure"></div><div id="boot" role="status">Opening 3D workspace…</div>
+  </div>
+</main>
+<aside id="right-panel" class="panel panel-right">
+  <div class="panel-title"><i data-i="sliders-horizontal"></i> Inspector <div class="spacer"></div><button class="ib" onclick="Studio.menu(this,'Selection')" title="Selection options"><i data-i="ellipsis"></i></button></div>
+  <div id="tabs" class="row"><button data-tab="object" onclick="Studio.tab('object')">Object</button><button data-tab="modify" onclick="Studio.tab('modify')">Tools</button><button data-tab="render" onclick="Studio.tab('render')">Render</button></div>
+  <div id="inspect-scroll">
+  <div id="tab-object">
+    <div id="unselected"><i data-i="mouse-pointer-2"></i><strong>No selection</strong>Select a scene object or add a primitive to edit its properties.<button class="btn" onclick="Stage.frame()">Frame scene</button></div>
+    <div id="properties">
+    <div class="name-field row"><i data-i="box"></i><input id="obj-name" aria-label="Object name" class="prop-input" maxlength="256" onchange="Editor.renameSelection()"><button class="ib" title="Duplicate (Ctrl D)" onclick="Editor.duplicate()"><i data-i="copy"></i></button><button class="ib" title="Delete object" onclick="Editor.deleteSelection()"><i data-i="trash-2"></i></button></div>
+    <section class="section" id="transforms">
+      <div class="section-head">Transform<button class="ib" title="Reset transforms" onclick="Studio.resetTransform()"><i data-i="rotate-ccw"></i></button></div>
+      <div id="coords"></div>
+      <div class="row" id="xform-actions"><button class="btn" id="space-btn" onclick="Editor.toggleSpace()">World</button><button class="btn" onclick="Editor.applyTransformUI()">Apply values</button></div>
+    </section>
+    <section class="section" id="light-props"><div class="section-head">Point light</div><label class="prop-row">Intensity<input type="number" class="prop-input" id="li-intensity" min="0" max="10000" step=".2" onchange="Studio.light()"></label><label class="prop-row">Distance<input id="li-distance" type="number" min="0" max="100000" class="prop-input" onchange="Studio.light()"></label></section>
+    <section class="section" id="material">
+      <div class="section-head">Material<button class="ib" title="Material presets" onclick="Studio.menu(this,'Material')"><i data-i="ellipsis"></i></button></div>
+      <div class="prop-row colour"><label for="mat-col" class="prop-label">Base color</label><input type="color" id="mat-col" oninput="Editor.updateMat()" onchange="Editor.commitMaterial()"><input class="prop-input" id="hex" maxlength="7" aria-label="Hex colour" onchange="Studio.hex()"></div>
+      <div id="swatches"></div>
+      <div id="physical">
+        <div id="ranges"></div>
+        <label class="prop-row"><span class="prop-label">Wireframe</span><input type="checkbox" id="mat-wir" onchange="Editor.updateMat();Editor.commitMaterial()"></label>
+        <input type="file" id="tex-upl" accept="image/*" hidden onchange="Editor.loadTexture(this)">
+        <div class="row tex"><button class="btn" onclick="document.getElementById('tex-upl').click()"><i data-i="image-plus"></i>Load texture</button><button class="ib" title="Remove texture" onclick="Studio.unmap()"><i data-i="x"></i></button></div>
+        <div id="presets" class="grid-3"></div>
+      </div>
+    </section>
+    <section class="section"><div class="section-head">Mesh health</div>
+      <div id="diagnostics"></div><button class="btn wide" onclick="Studio.analyse()"><i data-i="scan-line"></i> Inspect topology</button>
+    </section>
+    </div>
+  </div>
+  <div id="tab-modify"><!--TOOLS--></div>
+  <div id="tab-render"><!--RENDER-->
+    <section class="section"><div class="section-head">Camera</div>
+    <label class="prop-row">Lens FOV<input id="fov" type="number" min="1" max="179" class="prop-input" step="1" onchange="Stage.fov(this.value)"></label>
+    <div class="grid-2"><button class="btn" onclick="Stage.projection()">Switch projection</button><button class="btn" onclick="Stage.bookmark()">Save view</button></div>
+    <div id="bookmarks"></div></section>
+    <section class="section"><div class="section-head">Capture</div>
+    <label class="prop-row">Hide guides in playblast<input id="clean-playblast" type="checkbox" checked></label>
+    <div class="grid-2"><button class="btn" onclick="Stage.png()">Clean PNG</button><button class="btn" onclick="Editor.screenshot()">Viewport PNG</button></div></section>
+  </div>
+  </div>
+</aside>
+<section id="timeline">
+  <div class="timeline-tools">
+    <button id="collapse-timeline" class="ib" title="Toggle timeline" onclick="Studio.timeline()"><i data-i="chevron-down"></i></button><strong>Timeline</strong>
+    <div class="vsep"></div>
+    <div class="row transport" id="transport"></div>
+    <input type="number" class="prop-input mini" id="frame-val" title="Current frame" value="0" min="0" max="100" onchange="Anim.goto(this.value)">
+    <span>/</span><button id="max-frame-label" title="Animation range" onclick="Studio.menu(this,'Range')">100</button>
+    <div class="vsep"></div>
+    <button class="btn" onclick="Anim.recordKey()" title="Add object key (K)"><i data-i="diamond-plus"></i>Keyframe</button>
+    <button class="ib" title="Add camera key" onclick="Anim.recordCamKey()"><i data-i="video"></i></button>
+    <label class="row"><input type="checkbox" id="autokey">Auto-key</label>
+    <div class="spacer"></div>
+    <select id="ease-sel" aria-label="Keyframe easing" onchange="Anim.setEase(this.value)"><option value="linear">Linear</option><option value="easeIn">Ease In</option><option value="easeOut">Ease Out</option><option value="easeInOut">Ease In-Out</option><option value="smooth">Smooth</option></select>
+    <label class="row"><input type="number" class="prop-input mini" id="fps-val" value="24" min="1" max="60">fps</label>
+    <label class="row turn"><input type="checkbox" id="turntable" onchange="Turntable.set(this.checked)">Turntable</label>
+    <button class="btn" id="playblast-btn" onclick="Record.playblast()" title="Record timeline to WebM"><i data-i="clapperboard"></i>Playblast</button>
+    <button class="ib" title="Key options" onclick="Studio.menu(this,'Keys')"><i data-i="ellipsis"></i></button>
+  </div>
+  <div id="lanes">
+   <div id="tracknames"><div>Tracks</div><div><i data-i="box"></i><span id="lane-name">Object</span></div><div><i data-i="video"></i>Camera</div></div>
+   <div class="scrubber" id="scrub-track"><div id="ticks"></div><div class="playhead" id="playhead" style="left:0%"></div><div id="key-container"></div></div>
+  </div>
+</section>
+<footer id="status"><span id="status-msg" aria-live="polite">Ready</span><span class="spacer"></span><span id="perf-msg"></span><i data-i="cloud"></i><span id="autosave-msg">Autosave on</span><button onclick="Studio.help()" title="Keyboard shortcuts"><i data-i="keyboard"></i><span>Shortcuts</span></button></footer>
+</div>
+<div id="menu" popover="auto"></div>
+<dialog id="sheet"><div class="panel-title"><span id="sheet-title"></span><div class="spacer"></div><button class="ib" title="Close" onclick="this.closest('dialog').close()"><i data-i="x"></i></button></div><div id="sheet-body"></div></dialog>
+<!--PALETTE-->
+<script>/*CODE*/</script>
+</body>
+</html>

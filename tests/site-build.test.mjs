@@ -24,13 +24,14 @@ const assets = {
   }
 };
 
-test("serves the Component Studio shell from the root route", async () => {
+test("serves the complete offline Studio 7 editor from the root route", async () => {
   const response = await worker.fetch(new Request("https://example.test/"), { ASSETS: assets });
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") || "", /^text\/html\b/);
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   const html = await response.text();
-  assert.match(html, /WebMaya Advanced Studio v6/);
+  assert.match(html, /<title>WebMaya Studio 7<\/title>/);
+  assert.equal(html, await readFile(new URL("index.html", root), "utf8"));
   assert.match(html, /id="component-selection"/);
   assert.match(html, /id="marquee-box"/);
 });

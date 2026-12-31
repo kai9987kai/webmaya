@@ -1,0 +1,2 @@
+Surface checks passed · region insets, attribute interpolation, world metrics, defect selection and cleanup, edit limits, 4095 mixed subdivision cases, six signed-axis cuts, oblique cuts, seam caps and interpolated attributes.
+Geometry storage tests passed. Camera geometry JSON lengths { raw: 8913303, packed: 3007211 }

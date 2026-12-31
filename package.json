@@ -1,10 +1,25 @@
 {
   "name": "webmaya-advanced-studio",
-  "version": "6.0.0",
   "private": true,
+  "version": "7.0.0",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-site.mjs",
-    "test": "npm run build && node --test tests/*.test.mjs"
+    "build": "npm run build:editor && npm run build:site",
+    "build:editor": "node build.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs && npm run test:geometry",
+    "test:geometry": "node tests/topology.mjs && node tests/storage.mjs",
+    "test:browser": "python3 tests/check.py",
+    "test:all": "npm test && npm run test:browser"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.2.5",
+    "esbuild": "0.25.5",
+    "lucide": "0.468.0",
+    "three": "0.160.0",
+    "three-bvh-csg": "0.0.17",
+    "three-mesh-bvh": "0.7.8",
+    "three-subdivide": "1.1.5",
+    "webm-muxer": "5.1.4"
   }
 }

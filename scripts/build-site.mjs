@@ -46,4 +46,4 @@ await copyFile(resolve(root, "index.html"), resolve(client, "index.html"));
 await copyFile(resolve(root, "og.png"), resolve(client, "og.png"));
 await writeFile(resolve(server, "index.js"), worker, "utf8");
 
-console.log("Built WebMaya v6 for Sites.");
+console.log("Built WebMaya Studio 7 for Sites.");
